@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fbfaf7">
+  <meta name="description" content="从 A6 入口进入长江智谷，旋转、缩放，浏览四个片区的建筑与园景。">
+  <meta property="og:title" content="OVU 长江智谷 · 园区漫游">
+  <meta property="og:description" content="从入口街景到四区鸟瞰，在线浏览园区建筑与景观。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://yellowwaves3.github.io/changjiang-zhigu-campus-tour/img/entry.jpg">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./site.css">
+  <title>OVU 长江智谷 · 园区漫游</title>
+</head>
+<body>
+  <header><div class="identity"><span class="ovu" aria-hidden="true">OVU</span><h1>长江智谷</h1><span class="product">园区漫游</span></div>
+    <button id="share" class="share" type="button">分享</button>
+  </header>
+  <main id="scene" aria-label="长江智谷交互式园区模型">
+    <picture id="poster"><source id="phonePhoto" media="(orientation:portrait)" srcset="./img/entry-mobile.jpg"><img id="photo" alt="长江智谷 A6 入口街景" src="./img/entry.jpg"></picture>
+    <aside class="scene-tools"><button type="button" id="trees" aria-pressed="true" disabled>树木</button><button type="button" id="gallery" aria-pressed="false" disabled>看图片</button></aside>
+    <div id="loading" role="status">正在载入园区…</div>
+    <div class="bottom">
+      <p id="hint">拖动旋转 · 滚动或双指缩放</p>
+      <nav aria-label="园区视角">
+        <div class="presets"><button type="button" data-view="entry" aria-pressed="true">入口街景</button><button type="button" data-view="all" aria-pressed="false">园区鸟瞰</button><button type="button" data-view="top" aria-pressed="false">总平面</button></div>
+        <select id="building" aria-label="定位楼栋" disabled><option value="">定位楼栋</option></select>
+      </nav>
+    </div>
+  </main>
+  <div class="notice" role="status" aria-live="polite" id="notice"></div>
+  <script src="./shell.js" defer></script>
+  <script type="module" src="./campus.js"></script>
+</body>
+</html>
