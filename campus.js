@@ -57,11 +57,11 @@ async function boot() {
   stage.prepend(renderer.domElement);
   const scene = new THREE.Scene();
   scene.background=skyTexture();
-  scene.fog=new THREE.FogExp2('#d3e0db',.00155);
+  scene.fog=new THREE.FogExp2('#d3e0db',.00048);
   const camera=new THREE.PerspectiveCamera(40,1,.3,1200);
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.enableDamping=true; controls.dampingFactor=.115; controls.maxPolarAngle=Math.PI*.493;
-  controls.minDistance=3; controls.maxDistance=870; controls.screenSpacePanning=true;
+  controls.minDistance=3; controls.maxDistance=2100; controls.screenSpacePanning=true;
   const sun=new THREE.DirectionalLight('#fff2da',2.7);
   sun.position.set(-115,230,150);
   scene.add(sun,new THREE.HemisphereLight(0xe8f3ff,0x909270,2.0));
@@ -176,16 +176,30 @@ async function boot() {
     partGroups[zone]=group;scene.add(group);
   }
   let viewKey='entry';
+  function frameCampus(key,aspect) {
+    const dir=new THREE.Vector3(...(key==='top'?[0,1,.00001]:[-.71,.80,.87])).normalize();
+    const right=new THREE.Vector3(0,1,0).cross(dir).normalize(),up=dir.clone().cross(right);
+    const center=new THREE.Vector3(0,6,0),points=[];
+    for(const x of [-191,191])for(const z of [-215,215])points.push(new THREE.Vector3(x,1.35,z));
+    for(const x of [-150,150])for(const z of [-165,165])points.push(new THREE.Vector3(x,36,z));
+    const vertical=Math.tan(THREE.MathUtils.degToRad(20))*.90,horizontal=vertical*aspect;
+    let distance=0;
+    for(let pass=0;pass<5;pass++){
+      const dots=points.map(p=>{const r=p.clone().sub(center);return [r.dot(right),r.dot(up),r.dot(dir)];});
+      distance=Math.max(...dots.map(([x,y,z])=>Math.max(Math.abs(x)/horizontal,Math.abs(y)/vertical)+z));
+      if(pass===4)break;
+      const xs=dots.map(([x,,z])=>x/(distance-z)),ys=dots.map(([,y,z])=>y/(distance-z));
+      center.addScaledVector(right,(Math.min(...xs)+Math.max(...xs))*distance/2);
+      center.addScaledVector(up,(Math.min(...ys)+Math.max(...ys))*distance/2);
+    }
+    return [center.clone().addScaledVector(dir,distance).toArray(),center.toArray()];
+  }
   function setView(key){
     const aspect=camera.aspect;
     viewKey=key;
     let eye,look;
     if (key==='all'||key==='top'){
-      look=[0,2,0];
-      const w=Math.min(1,aspect);
-      const r=key==='top'?580:466;
-      if(key==='top')eye=[0,r/w,.02];
-      else eye=[-r*.71/w,r*.74/w,r*.87/w];
+      [eye,look]=frameCampus(key,aspect);
     }else if(bookmarks.has(key)){
       const [item,mark]=bookmarks.get(key);
       if(mark){look=mark.target;const factor=Math.max(1,1/aspect);eye=mark.offset.map((v,i)=>look[i]+v*factor);}
